@@ -1,6 +1,10 @@
 # S3 — Bloodline
 
-**Experimental v0.1.3 · Windows x64 · offline story mode only**
+**v0.1.3 — EXPERIMENTAL ALPHA · Windows x64 · Offline Story Mode only**
+
+> **WARNING — EARLY EXPERIMENTAL BUILD:** This is the first public experimental release of S3, not a stable or production-ready version. Bugs, crashes, incomplete features and compatibility problems are expected. Vehicle features are incomplete. Back up your saves before testing. Use at your own risk.
+
+**Versioning:** S3 is currently in the `0.x` development series. Versions `0.1.0`–`0.1.2` were internal development and diagnostic builds; `0.1.3` is the first public experimental release. No stable `1.0.0` release has been published.
 
 Independent mod menu designed specifically for [VIctory SandBar v0.3.0](https://github.com/SandBar-developer/VIctory-SandBar/tree/v0.3.0), commit `e8d65e5a41141d50a6d680f08487af5ad26371ce`, **with the S3 native presentation bridge**. Not affiliated with SandBar or the game publisher. Unmodified SandBar and other forks (including Darner) are not supported by this release. A supported AMD64 PE title image with timestamp `6AF783D4`, SizeOfImage `0B06D000` is required. No game executable, assets, save files, or proprietary SDK binaries are distributed.
 
