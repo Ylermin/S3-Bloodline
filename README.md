@@ -65,6 +65,13 @@ Stop if any command fails. The workflow performs the same build and creates a dr
 
 S3 and its original SDK components: MIT (see LICENSE and LICENSES). SDK by [KillianG](https://github.com/KillianG/gta6-mod-sdk); ImGui by ocornut, MinHook by TsudaKageyu, Inter by rsms. The modified SandBar integration/runtime is GPLv3, see `sandbar/README.md` and `LICENSES/SandBar-GPL-3.0.txt`. `dependencies.lock.json` records upstream revisions. No claim of endorsement.
 
+## Known issues
+
+- Vehicle features are incomplete and may not work correctly. Vehicle spawning is not available in v0.1.3.
+- Compatibility with unmodified SandBar and other VIctory forks has not been validated; only the included patched SandBar v0.3.0 runtime is supported.
+- This is an experimental prerelease for offline Story Mode only.
+- Bugs and feedback are welcome through [GitHub Issues](https://github.com/Ylermin/S3-Bloodline/issues).
+
 ## Status and reporting
 
 The developer reported that the v0.1.3 local version works. Individual gameplay functions, all GPU configurations and this new release packaging are not independently validated. Only offline story mode is intended; no online use is supported. If reporting bugs, include the GPU, runtime commit, enabled groups and sanitized relevant logs. Do not post personal paths or game files.
