@@ -1,0 +1,70 @@
+# S3 — Bloodline
+
+**Experimental v0.1.3 · Windows x64 · offline story mode only**
+
+Independent mod menu designed specifically for [VIctory SandBar v0.3.0](https://github.com/SandBar-developer/VIctory-SandBar/tree/v0.3.0), commit `e8d65e5a41141d50a6d680f08487af5ad26371ce`, **with the S3 native presentation bridge**. Not affiliated with SandBar or the game publisher. Unmodified SandBar and other forks (including Darner) are not supported by this release. A supported AMD64 PE title image with timestamp `6AF783D4`, SizeOfImage `0B06D000` is required. No game executable, assets, save files, or proprietary SDK binaries are distributed.
+
+## Download and verify
+
+Use Releases → `S3-v0.1.3-portable.zip` (recommended). The optional `S3-v0.1.3-setup.exe` is unsigned. Source code is available in this repository; the exact modified SandBar source is a separate release asset. Review the GitHub Actions run and compare hashes with `SHA256SUMS.txt`, for example `Get-FileHash .\S3-v0.1.3-portable.zip -Algorithm SHA256`. A matching hash checks integrity, not trustworthiness. Never disable antivirus. No admin rights are required for installation.
+
+## Install (portable)
+
+Extract the ZIP to a normal folder. Close all VIctory instances. Open PowerShell in that folder. If scripts are blocked by Mark of the Web, review their contents and use `Unblock-File` only on the verified scripts you explicitly trust. Do not disable antivirus or system-wide script policy.
+
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned
+.\Install-Mod.ps1
+```
+
+This invokes the auditable installer and enables WorldClock only. It writes the SDK and S3 DLL to `%LOCALAPPDATA%\victory\mods` (or `VICTORY_HOME` if configured), and writes the S3 policy there. Existing files are backed up and tracked in `S3.install.json`; existing managed installations and stale policies are refused. No original runtime or title executable is replaced. Other mods may conflict: inspect existing installations first.
+
+### Optional setup EXE
+
+Setup extracts the same payload to a per-user folder and offers an unchecked post-install option to run `Install-Mod.ps1`. You may instead run it manually after reviewing the files. Setup's Windows uninstaller removes **the package only**; remove installed mods first using the procedure below. Close the game before changing files. The portable ZIP has no executable setup step.
+
+## Start and configure
+
+From the extracted/installed package directory:
+
+```powershell
+.\Start-S3.ps1 -GamePath 'C:\Path\To\Your\game_scarlett_master.exe'
+```
+
+Use your own authorized game files. The script starts the included, patched runtime without changing the original. Frame generation and DLSS are disabled for the supported overlay path. Press **Ctrl+Shift+M** in-game; use the menu navigation keys. Avoid overlapping the native F1 menu.
+
+Close the runtime before changing enabled feature groups:
+
+```powershell
+.\scripts\Set-S3Mode.ps1 -Runtime VIctory -Mode Full -Feature WorldClock,Player -FrameGenerationDisabled -TraceDx
+```
+
+Available groups: `Player`, `WorldClock`, `Wallet`, `GodMode`, `Ammo`, `Wanted`, `Weapons`. Enable only one new group at a time; the menu shows LOCKED when the required feature is disabled or fails its build/runtime checks. Freeze Time periodically holds the game clock, not the whole simulation. Wallet changes can persist; back up your own saves before testing. Vehicle spawning and weather are unavailable. Other features remain experimental.
+
+## Remove or upgrade
+
+Close VIctory. Run `./uninstall.ps1 -Runtime VIctory` from the package folder. It verifies the manifest and restores prior DLLs when backed up. It deliberately preserves user settings, logs and other mods. Before reinstalling, move the old `s3-runtime.ini` from the mod subfolder to a backup outside the mods folder. Do not delete the whole mods folder. If you used setup, uninstall the package through Windows after removing the mods. Return to your original runtime executable if desired.
+
+## Build from source
+
+Windows x64, Visual Studio with Desktop development with C++, CMake 3.24+, Git, Python 3, Rust/Cargo and optionally Inno Setup 6. `build.ps1` fetches the pinned official Inter archive only if the fonts are missing, verifies its SHA256 and verifies both exact font hashes. No separately redistributed TTF files are included in this source bundle.
+
+```powershell
+.\build.ps1
+ git clone --branch v0.3.0 --depth 1 --recurse-submodules https://github.com/SandBar-developer/VIctory-SandBar.git work/sandbar
+ python sandbar/prepare.py --sandbar work/sandbar
+ Push-Location work/sandbar
+ cargo build --release --locked -p victory --features diagnostics
+ Pop-Location
+ .\scripts\Package-Release.ps1 -SandBarRoot work/sandbar
+```
+
+Stop if any command fails. The workflow performs the same build and creates a draft prerelease when tag `v0.1.3` is pushed. Build output is in `dist`. The release contains the modified runtime source archive; all upstream notices must be retained. No reproducible-build or signing claim is made.
+
+## Credits and licenses
+
+S3 and its original SDK components: MIT (see LICENSE and LICENSES). SDK by [KillianG](https://github.com/KillianG/gta6-mod-sdk); ImGui by ocornut, MinHook by TsudaKageyu, Inter by rsms. The modified SandBar integration/runtime is GPLv3, see `sandbar/README.md` and `LICENSES/SandBar-GPL-3.0.txt`. `dependencies.lock.json` records upstream revisions. No claim of endorsement.
+
+## Status and reporting
+
+The developer reported that the v0.1.3 local version works. Individual gameplay functions, all GPU configurations and this new release packaging are not independently validated. Only offline story mode is intended; no online use is supported. If reporting bugs, include the GPU, runtime commit, enabled groups and sanitized relevant logs. Do not post personal paths or game files.

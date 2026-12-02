@@ -1,0 +1,11 @@
+/build/
+/bin/
+/dist/
+/work/
+/assets/*.ttf
+*.user
+/.vs/
+__pycache__/
+*.bak
+*.log
+s3-runtime.ini

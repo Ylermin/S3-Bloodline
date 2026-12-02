@@ -1,0 +1,66 @@
+name: Build S3 and draft release
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v0.1.3']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and test SDK (Windows x64)
+        shell: pwsh
+        run: ./build.ps1
+      - name: Fetch pinned SandBar and apply bridge
+        shell: pwsh
+        run: |
+          git clone --branch v0.3.0 --depth 1 --recurse-submodules https://github.com/SandBar-developer/VIctory-SandBar.git work/sandbar
+          if ($LASTEXITCODE -ne 0) { throw 'clone failed' }
+          python sandbar/prepare.py --sandbar work/sandbar
+          if ($LASTEXITCODE -ne 0) { throw 'patch failed' }
+      - name: Build modified SandBar
+        shell: pwsh
+        working-directory: work/sandbar
+        run: |
+          cargo build --release --locked -p victory --features diagnostics
+          if ($LASTEXITCODE -ne 0) { throw 'Rust build failed' }
+      - name: Install Inno Setup compiler
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}/Inno Setup 6/ISCC.exe")) {
+            choco install innosetup -y --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Inno Setup installation failed' }
+          }
+      - name: Package portable, installer and SandBar source
+        shell: pwsh
+        run: ./scripts/Package-Release.ps1 -SandBarRoot work/sandbar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: S3-v0.1.3-release
+          path: |
+            dist/*.zip
+            dist/*.exe
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+  draft-release:
+    if: github.ref == 'refs/tags/v0.1.3'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: S3-v0.1.3-release
+          path: release-assets
+      - name: Create draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.1.3 release-assets/* --verify-tag --draft --prerelease --title 'S3 v0.1.3 — Bloodline' --notes-file docs/RELEASE-NOTES.md

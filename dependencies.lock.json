@@ -1,0 +1,39 @@
+[
+  {
+    "name": "sdk",
+    "url": "https://github.com/KillianG/gta6-mod-sdk",
+    "commit": "0f89a9a4c01d631e142d4f8b96552a7c274fbbcb",
+    "usage": "vendored"
+  },
+  {
+    "name": "imgui",
+    "url": "https://github.com/ocornut/imgui",
+    "commit": "f5befd2d29e66809cd1110a152e375a7f1981f06",
+    "usage": "vendored"
+  },
+  {
+    "name": "minhook",
+    "url": "https://github.com/TsudaKageyu/minhook",
+    "commit": "c3fcafdc10146beb5919319d0683e44e3c30d537",
+    "usage": "vendored"
+  },
+  {
+    "name": "cheat",
+    "url": "https://github.com/KillianG/gta6-cheat-menu",
+    "commit": "880ac72900f949eca16b5665deb46d015eb5573b",
+    "usage": "reference only; no code linked"
+  },
+  {
+    "name": "master",
+    "url": "https://github.com/oakboat/gta6master",
+    "commit": "fe12580e0ed285da5dd3802a731852c97c49ee38",
+    "usage": "reference only; no code linked"
+  },
+  {
+    "name": "Inter",
+    "url": "https://github.com/rsms/inter/releases/download/v4.1/Inter-4.1.zip",
+    "commit": "e3a3d4c57d5ecc01453a575621882a384c1995a3",
+    "archive_sha256": "9883FDD4A49D4FB66BD8177BA6625EF9A64AA45899767DDE3D36AA425756B11E",
+    "usage": "embedded Regular and SemiBold TTF; OFL-1.1"
+  }
+]
