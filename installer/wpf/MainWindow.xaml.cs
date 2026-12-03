@@ -40,7 +40,8 @@ internal static class Package
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "S3-Bloodline-Manager");
     internal static string Settings => Path.Combine(Root, "settings.json");
     internal static string Recovery => Path.Combine(Root, "recovery");
-    internal static string ManagerExe => Path.Combine(Root, "0.1.4", "S3-Bloodline-Manager.exe");
+    internal static string LegacyManagerExe => Path.Combine(Root, "0.1.4", "S3-Bloodline-Manager.exe");
+    internal static string ManagerExe => Path.Combine(Root, "0.1.4-ui2", "S3-Bloodline-Manager.exe");
     internal static string ShortcutPath => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "S3 - Bloodline.lnk");
 
@@ -167,7 +168,9 @@ internal static class Package
         dynamic link = shell.CreateShortcut(ShortcutPath);
         try
         {
-            if (exists && !string.Equals((string)link.TargetPath, ManagerExe, StringComparison.OrdinalIgnoreCase))
+            if (exists &&
+                !string.Equals((string)link.TargetPath, ManagerExe, StringComparison.OrdinalIgnoreCase) &&
+                !string.Equals((string)link.TargetPath, LegacyManagerExe, StringComparison.OrdinalIgnoreCase))
                 throw new IOException("Existing desktop shortcut belongs to another installation. Left untouched.");
             if (create)
             {
@@ -198,6 +201,19 @@ public partial class MainWindow : Window
     private int Mask => Groups.Select((x, i) => x.IsChecked == true ? 1 << i : 0).Sum();
 
     public MainWindow() => InitializeComponent();
+
+    [DllImport("dwmapi.dll", PreserveSig = true)]
+    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // Keep native window controls and request a dark caption where Windows supports it.
+        int dark = 1;
+        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
+        if (DwmSetWindowAttribute(hwnd, 20, ref dark, sizeof(int)) != 0)
+            DwmSetWindowAttribute(hwnd, 19, ref dark, sizeof(int));
+    }
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
