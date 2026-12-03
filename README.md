@@ -12,6 +12,14 @@ Open-source GTA VI (GTA 6) Story Mode trainer and mod menu for the patched VIcto
 
 Independent mod menu designed specifically for [VIctory SandBar v0.3.0](https://github.com/SandBar-developer/VIctory-SandBar/tree/v0.3.0), commit `e8d65e5a41141d50a6d680f08487af5ad26371ce`, **with the S3 native presentation bridge**. Not affiliated with SandBar or the game publisher. Unmodified SandBar and other forks (including Darner) are not supported by this release. A supported AMD64 PE title image with timestamp `6AF783D4`, SizeOfImage `0B06D000` is required. No game executable, assets, save files, or proprietary SDK binaries are distributed.
 
+## Graphical manager — v0.1.4 experimental alpha
+
+The new WPF Bloodline Manager is an installer and launcher update, not a new gameplay SDK. It embeds the verified v0.1.3 mod and patched SandBar runtime. When the [v0.1.4 prerelease](https://github.com/Ylermin/S3-Bloodline/releases/tag/v0.1.4) is published, download `S3-v0.1.4-manager.exe` from its assets. The existing v0.1.3 portable ZIP remains an alternative.
+
+Close the game, launch the manager, browse to your authorized game executable and confirm offline Story Mode use. Select Install or Update, choose feature groups, then launch Bloodline. Repair restores missing DLLs from the matching package; changed or unrecognized files are refused. Uninstall mod preserves other mods and game files. Configuration backups and recovery snapshots are stored outside the mods directory. The old Inno Setup package, if installed, is managed separately through Windows.
+
+The manager is unsigned and self-contained; no separate .NET installation is required. Review the [manager source](installer/wpf) and the release SHA256 checksums. The native SDK still performs runtime compatibility checks. Vehicle spawning and weather remain unavailable.
+
 ## Download and verify
 
 Use Releases → `S3-v0.1.3-portable.zip` (recommended). The optional `S3-v0.1.3-setup.exe` is unsigned. Source code is available in this repository; the exact modified SandBar source is a separate release asset. Review the GitHub Actions run and compare hashes with `SHA256SUMS.txt`, for example `Get-FileHash .\S3-v0.1.3-portable.zip -Algorithm SHA256`. A matching hash checks integrity, not trustworthiness. Never disable antivirus. No admin rights are required for installation.

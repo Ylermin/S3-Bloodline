@@ -1,0 +1,69 @@
+name: Build v0.1.4 manager and draft prerelease
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/manager-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Fetch and verify exact v0.1.3 portable and runtime sources
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Path manager-input | Out-Null
+          gh release download v0.1.3 --repo "${{ github.repository }}" --pattern S3-v0.1.3-portable.zip --pattern SandBar-v0.3.0-S3-source.zip --dir manager-input
+          if ($LASTEXITCODE -ne 0) { throw 'Release download failed.' }
+          $expected = @{
+            'S3-v0.1.3-portable.zip' = '1e15856eb8912892b03d55f134084c7fa3766ac268c5b753000cfb7959f70af8'
+            'SandBar-v0.3.0-S3-source.zip' = '5d62633627dedb1fbb76660c7c4a87b55e931d0d3b2c67dde66fb006ce2b22ad'
+          }
+          foreach ($name in $expected.Keys) {
+            if ((Get-FileHash -LiteralPath (Join-Path manager-input $name)).Hash -ne $expected[$name]) { throw "Payload checksum mismatch: $name" }
+          }
+      - name: Test installation backend
+        shell: powershell
+        run: ./installer/Test-Manager.ps1 -PortableZip manager-input/S3-v0.1.3-portable.zip
+      - name: Compile manager and prepare release assets
+        shell: pwsh
+        run: |
+          ./installer/Build-Manager.ps1 -PortableZip manager-input/S3-v0.1.3-portable.zip -ExpectedSha256 1e15856eb8912892b03d55f134084c7fa3766ac268c5b753000cfb7959f70af8
+          New-Item -ItemType Directory -Path release-assets | Out-Null
+          Copy-Item dist/manager-preview/S3-v0.1.4-manager-preview.exe release-assets/S3-v0.1.4-manager.exe
+          Copy-Item manager-input/*.zip release-assets/
+          Get-ChildItem release-assets -File | Sort-Object Name | ForEach-Object { '{0}  {1}' -f (Get-FileHash -LiteralPath $_.FullName).Hash.ToLowerInvariant(),$_.Name } | Set-Content release-assets/SHA256SUMS.txt -Encoding ascii
+      - uses: actions/upload-artifact@v4
+        with:
+          name: S3-v0.1.4-release
+          path: release-assets/*
+          if-no-files-found: error
+  draft-release:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: S3-v0.1.4-release
+          path: release-assets
+      - name: Create draft prerelease without replacing an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        run: |
+          gh release create v0.1.4 release-assets/* --target "$RELEASE_COMMIT" --draft --prerelease --title 'S3 v0.1.4 — Bloodline Manager (Experimental Alpha)' --notes-file docs/RELEASE-NOTES-v0.1.4.md
