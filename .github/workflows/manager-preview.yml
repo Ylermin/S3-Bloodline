@@ -1,0 +1,41 @@
+name: Build and test Bloodline WPF manager preview
+on:
+  workflow_dispatch:
+  push:
+    branches: ['installer/wpf-v0.1.4']
+permissions:
+  contents: read
+jobs:
+  manager:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Fetch and verify the existing v0.1.3 payload
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          New-Item -ItemType Directory -Path manager-input | Out-Null
+          gh release download v0.1.3 --repo "${{ github.repository }}" --pattern S3-v0.1.3-portable.zip --pattern SHA256SUMS.txt --dir manager-input
+          if ($LASTEXITCODE -ne 0) { throw 'Release download failed.' }
+          $lines = @(Get-Content manager-input/SHA256SUMS.txt | Where-Object { $_ -match '^[a-fA-F0-9]{64}\s+\*?S3-v0\.1\.3-portable\.zip$' })
+          if ($lines.Count -ne 1) { throw 'Portable checksum missing or ambiguous.' }
+          $hash = ($lines[0] -split '\s+')[0]
+          if ((Get-FileHash manager-input/S3-v0.1.3-portable.zip).Hash -ne $hash) { throw 'Portable checksum mismatch.' }
+          "S3_PAYLOAD_SHA=$hash" | Out-File -FilePath $env:GITHUB_ENV -Append
+      - name: Test installation backend in isolated temporary directories
+        shell: powershell
+        run: ./installer/Test-Manager.ps1 -PortableZip manager-input/S3-v0.1.3-portable.zip
+      - name: Compile self-contained WPF manager
+        shell: pwsh
+        run: ./installer/Build-Manager.ps1 -PortableZip manager-input/S3-v0.1.3-portable.zip -ExpectedSha256 $env:S3_PAYLOAD_SHA
+      - uses: actions/upload-artifact@v4
+        with:
+          name: S3-v0.1.4-manager-preview
+          path: dist/manager-preview/*
+          if-no-files-found: error

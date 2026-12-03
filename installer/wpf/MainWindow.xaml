@@ -1,0 +1,76 @@
+<Window x:Class="Bloodline.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="S3 — Bloodline Manager" Width="920" Height="740" MinWidth="700" MinHeight="620" Background="#100E12" Foreground="#F5F5F5" FontFamily="Segoe UI" FontSize="14" WindowStartupLocation="CenterScreen" Loaded="OnLoaded" Closing="OnClosing">
+ <Grid Margin="28">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid Margin="0,0,0,18">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+   <Border Background="#24131B" CornerRadius="9" Width="72" Height="57" Margin="0,0,16,0">
+    <TextBlock Text="S3" Foreground="#E63350" FontSize="39" FontWeight="Black" FontStyle="Italic" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </Border>
+   <StackPanel Grid.Column="1" VerticalAlignment="Center">
+    <TextBlock Text="B L O O D L I N E" FontSize="24" FontWeight="Bold"/>
+    <TextBlock Text="INSTALLATION MANAGER / 0.1.4 PREVIEW" Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"/>
+   </StackPanel>
+   <Border Grid.Column="2" Background="#2C1920" CornerRadius="6" Padding="12,7" VerticalAlignment="Center"><TextBlock Text="EXPERIMENTAL ALPHA" Foreground="#FF9AAF" FontSize="11" FontWeight="SemiBold"/></Border>
+  </Grid>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+   <StackPanel x:Name="Controls" IsEnabled="False">
+    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,0,12">
+     <StackPanel>
+      <TextBlock Text="01  /  GAME EXECUTABLE" Foreground="{StaticResource Accent}" FontWeight="Bold" FontSize="12" Margin="0,0,0,12"/>
+      <TextBlock Text="Select your authorized game executable" FontWeight="SemiBold" FontSize="17"/>
+      <Grid Margin="0,12,0,8">
+       <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+       <TextBox x:Name="GamePath" AllowDrop="True" PreviewDragOver="OnDragOver" PreviewDrop="OnDrop" TextChanged="OnPathChanged" VerticalContentAlignment="Center" AutomationProperties.Name="Game executable path"/>
+       <Button Grid.Column="1" Content="Browse…" Margin="8,0,0,0" Background="#A51D38" BorderBrush="#A51D38" Click="OnBrowse"/>
+      </Grid>
+      <TextBlock x:Name="GameStatus" Foreground="{StaticResource Muted}" Text="Select an AMD64 PE executable. Runtime verification is required." FontSize="13"/>
+      <CheckBox x:Name="Offline" Content="I will use S3 only with my authorized game files, in offline Story Mode." Margin="0,14,0,0" Checked="OnOptionsChanged" Unchecked="OnOptionsChanged"/>
+     </StackPanel>
+    </Border>
+    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="20" Margin="0,0,0,12">
+     <StackPanel>
+      <TextBlock Text="02  /  INSTALLATION" Foreground="{StaticResource Accent}" FontWeight="Bold" FontSize="12" Margin="0,0,0,12"/>
+      <TextBlock x:Name="InstallStatus" Text="Checking existing installation…" FontWeight="SemiBold" FontSize="16"/>
+      <TextBlock Text="Includes the required patched SandBar runtime. Original game and runtime files are not replaced." Foreground="{StaticResource Muted}" Margin="0,5,0,7"/>
+      <WrapPanel>
+       <Button x:Name="Install" Content="Install" Click="OnInstall" Margin="0,0,8,6" Background="#A51D38" BorderBrush="#A51D38"/>
+       <Button x:Name="Update" Content="Update" Click="OnUpdate" Margin="0,0,8,6"/>
+       <Button x:Name="Repair" Content="Repair" Click="OnRepair" Margin="0,0,8,6"/>
+       <Button x:Name="Uninstall" Content="Uninstall mod" Click="OnUninstall" Margin="0,0,8,6"/>
+       <Button x:Name="Reset" Content="Reset settings" Click="OnReset" Margin="0,0,8,6"/>
+      </WrapPanel>
+      <CheckBox x:Name="Shortcut" Content="Create desktop shortcut (launch Bloodline)" IsChecked="True"/>
+      <TextBlock Text="Existing S3 configuration is backed up automatically. Unrecognized or modified files are never silently overwritten." Foreground="{StaticResource Muted}" FontSize="12" Margin="0,4,0,0"/>
+     </StackPanel>
+    </Border>
+    <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="10" Padding="20">
+     <StackPanel>
+      <TextBlock Text="03  /  FEATURE GROUPS" Foreground="{StaticResource Accent}" FontWeight="Bold" FontSize="12" Margin="0,0,0,12"/>
+      <WrapPanel>
+       <CheckBox x:Name="Player" Content="Player / teleport"/>
+       <CheckBox x:Name="WorldClock" Content="World Clock / Freeze Time" IsChecked="True"/>
+       <CheckBox x:Name="Wallet" Content="Wallet"/>
+       <CheckBox x:Name="GodMode" Content="God Mode"/>
+       <CheckBox x:Name="Ammo" Content="Unlimited Ammo"/>
+       <CheckBox x:Name="Wanted" Content="Wanted Level"/>
+       <CheckBox x:Name="Weapons" Content="Weapons"/>
+      </WrapPanel>
+      <TextBlock Text="Enable one new group at a time. Vehicle spawning and weather remain unavailable. Changes to wallet may persist in saves." Foreground="{StaticResource Muted}" FontSize="12" Margin="0,8,0,12"/>
+      <Button x:Name="Apply" Content="Apply feature settings" Click="OnApply" HorizontalAlignment="Left"/>
+     </StackPanel>
+    </Border>
+   </StackPanel>
+  </ScrollViewer>
+  <StackPanel Grid.Row="2" Margin="0,16,0,0">
+   <ProgressBar x:Name="Progress" Height="5" IsIndeterminate="False" Foreground="#E63350" Background="#29252E" Visibility="Collapsed"/>
+   <TextBlock x:Name="Status" Text="Preparing verified package…" Margin="0,8,0,10" Foreground="{StaticResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <Button x:Name="Launch" Content="LAUNCH BLOODLINE" Background="#A51D38" BorderBrush="#A51D38" Padding="20,14" Click="OnLaunch" IsEnabled="False"/>
+    <Button Grid.Column="1" Content="Copy details" Click="OnCopyDetails" Margin="10,0,0,0"/>
+   </Grid>
+   <TextBlock Text="UNSIGNED  •  OPEN SOURCE  •  OFFLINE ONLY  •  SDK v0.1.3" HorizontalAlignment="Center" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,11,0,0"/>
+  </StackPanel>
+ </Grid>
+</Window>
