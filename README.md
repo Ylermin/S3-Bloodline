@@ -47,7 +47,11 @@ From the extracted/installed package directory:
 .\Start-S3.ps1 -GamePath 'C:\Path\To\Your\game_scarlett_master.exe'
 ```
 
-Use your own authorized game files. The script starts the included, patched runtime without changing the original. Frame generation and DLSS are disabled for the supported overlay path. Press **Ctrl+Shift+M** in-game; use the menu navigation keys. Avoid overlapping the native F1 menu.
+Use your own authorized game files. The script starts the included, patched runtime without changing the original. Frame Generation has been reported working with S3 during local developer testing. The bundled launcher still disables Frame Generation and DLSS by default as a compatibility precaution. Press **Ctrl+Shift+M** in-game; use the menu navigation keys. Avoid overlapping the native F1 menu.
+
+### Frame Generation compatibility
+
+**Frame Generation: working in local testing (experimental).** The developer reports that the Bloodline overlay works with Frame Generation enabled. This has not been independently validated across GPUs, Frame Generation implementations or runtime builds. The existing portable launcher and v0.1.4 manager still launch with Frame Generation and DLSS disabled, and the current SDK configuration script requires `-FrameGenerationDisabled` for Full mode. This documentation update does not change those defaults or remove the requirement. If rendering issues or crashes occur, return to the default configuration.
 
 Close the runtime before changing enabled feature groups:
 
