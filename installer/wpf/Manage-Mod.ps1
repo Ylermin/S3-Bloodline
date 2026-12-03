@@ -133,15 +133,29 @@ function Replace-File([string]$From,[string]$To) {
     try {
         Copy-Item -LiteralPath $From -Destination $tmp
         if ((Hash $tmp) -ne (Hash $From)) { throw 'Copy verification failed.' }
-        if (Test-Path -LiteralPath $To -PathType Leaf) { [IO.File]::Replace($tmp,$To,$null) } else { [IO.File]::Move($tmp,$To) }
+        if (Test-Path -LiteralPath $To -PathType Leaf) {
+            # Windows PowerShell 5.1 marshals a null string as an empty path.
+            # Use a unique real backup path for the atomic replacement instead.
+            $swapBackup = "$To.s3-$([guid]::NewGuid().ToString('N')).swap.bak"
+            Assert-S3PlainPath $swapBackup
+            [IO.File]::Replace($tmp,$To,$swapBackup)
+            Remove-Item -LiteralPath $swapBackup
+        } else { [IO.File]::Move($tmp,$To) }
     } finally { if (Test-Path -LiteralPath $tmp -PathType Leaf) { Remove-Item -LiteralPath $tmp } }
 }
 function Set-Mask([int]$mask) {
     $bits = [ordered]@{Player=1;WorldClock=2;Wallet=4;GodMode=8;Ammo=16;Wanted=32;Weapons=64}
     $groups = @($bits.Keys | Where-Object { ($mask -band $bits[$_]) -ne 0 })
     $script = Join-Path $PackageRoot 'scripts/Set-S3Mode.ps1'
-    if ($groups.Count) { & $script -Runtime VIctory -Mode Full -Feature $groups -FrameGenerationDisabled -TraceDx }
-    else { & $script -Runtime VIctory -Mode Overlay -FrameGenerationDisabled -TraceDx }
+    # Reuse the shipped policy generator and validation, without its
+    # PowerShell 5.1 File.Replace(null) path. Commit using our verified helper.
+    if ($groups.Count) { $generated = & $script -Runtime VIctory -Mode Full -Feature $groups -FrameGenerationDisabled -TraceDx -DryRun }
+    else { $generated = & $script -Runtime VIctory -Mode Overlay -FrameGenerationDisabled -TraceDx -DryRun }
+    if ($generated -isnot [string] -or $generated -notmatch "(?m)^feature_mask=$mask\s*$") { throw 'Generated policy failed validation.' }
+    $newPolicy = Join-Path $transaction 'new-policy.ini'
+    [IO.File]::WriteAllText($newPolicy,$generated,[Text.UTF8Encoding]::new($false))
+    Replace-File $newPolicy $policy
+    if ((Hash $policy) -ne (Hash $newPolicy)) { throw 'Policy replacement verification failed.' }
 }
 try {
     Assert-S3GameStopped
