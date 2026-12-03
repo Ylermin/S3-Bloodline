@@ -1,6 +1,10 @@
-# S3 — Bloodline
+# S3 — Bloodline | GTA 6 Mod Menu for VIctory SandBar
 
 **v0.1.3 — EXPERIMENTAL ALPHA · Windows x64 · Offline Story Mode only**
+
+Open-source GTA VI (GTA 6) Story Mode trainer and mod menu for the patched VIctory SandBar runtime. Features include God Mode, unlimited ammo, money editing, wanted level control, World Clock and experimental Freeze Time. Vehicle features are incomplete.
+
+**[Download the experimental v0.1.3 release](https://github.com/Ylermin/S3-Bloodline/releases/tag/v0.1.3)** — portable ZIP recommended.
 
 > **WARNING — EARLY EXPERIMENTAL BUILD:** This is the first public experimental release of S3, not a stable or production-ready version. Bugs, crashes, incomplete features and compatibility problems are expected. Vehicle features are incomplete. Back up your saves before testing. Use at your own risk.
 
