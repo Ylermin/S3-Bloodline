@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(S3 VERSION 0.1.3 LANGUAGES C CXX RC)
+project(S3 VERSION 0.2.0 LANGUAGES C CXX RC)
 if(NOT WIN32 OR NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
   message(FATAL_ERROR "S3 requires Windows x64 and MSVC.")
 endif()

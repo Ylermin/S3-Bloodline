@@ -12,6 +12,8 @@ public:
     int ammo() const;
     victory_game_result set_ammo(bool value) const;
     int wanted() const;
+    victory_game_result wanted_status(victory_wanted_status& value) const;
+    bool counters(victory_game_feature feature, victory_counters& value) const;
     victory_game_result set_wanted(int value) const;
     victory_game_result add_cash() const;
     victory_game_result wallet(victory_wallet& value) const;
@@ -19,6 +21,7 @@ public:
     victory_game_result set_time(uint32_t hour, uint32_t minute) const;
     victory_game_result position(victory_vec3& value) const;
     victory_game_result waypoint(victory_vec3& value) const;
+    victory_game_result waypoint_distance(victory_waypoint_distance& value) const;
     victory_game_result teleport(const victory_vec3& value) const;
     uint32_t weapon_count() const;
     victory_game_result weapon(uint32_t index, victory_weapon_info& value) const;

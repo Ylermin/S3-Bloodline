@@ -11,7 +11,7 @@ int wmain(int argc, wchar_t** argv) {
     if (!query) { FreeLibrary(dll); return 1; }
     const auto* descriptor = query();
     if (!descriptor || descriptor->struct_size != sizeof(*descriptor) || descriptor->abi_version != 1
-        || std::strcmp(descriptor->name, "S3") || !descriptor->version || std::strcmp(descriptor->version, "0.1.3") || !descriptor->on_load || !descriptor->on_frame || !descriptor->on_unload) {
+        || std::strcmp(descriptor->name, "S3") || !descriptor->version || std::strcmp(descriptor->version, "0.2.0-dev") || !descriptor->on_load || !descriptor->on_frame || !descriptor->on_unload) {
         FreeLibrary(dll); return 1;
     }
     // Put genuinely truncated ABI structs immediately before inaccessible memory.

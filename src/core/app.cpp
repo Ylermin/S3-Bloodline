@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <iterator>
 
 namespace s3 {
 namespace {
@@ -113,6 +114,11 @@ void App::rebuild() {
         add("Teleport Options", "", "Waypoint and eight saved positions; on foot only.", Action::Page, static_cast<int>(Page::Teleport));
         add("Vehicle Options", "UNAVAILABLE", vehicle_limitation(), Action::Page, static_cast<int>(Page::Vehicles));
         add("Weather Options", "UNAVAILABLE", weather_limitation(), Action::Page, static_cast<int>(Page::Weather));
+        add("Police Options", "", "Police mode and live pursuit diagnostics.", Action::Page, static_cast<int>(Page::Police));
+        add("World Options", "", "World clock, weather and future environment controls.", Action::Page, static_cast<int>(Page::World));
+        add("NPC Options", "", "Planned NPC controls; no unverified bindings.", Action::Page, static_cast<int>(Page::Npcs));
+        add("Camera Options", "", "Planned cinematic controls; no unverified bindings.", Action::Page, static_cast<int>(Page::Camera));
+        add("Developer", "", "Live feature capability and hook diagnostics.", Action::Page, static_cast<int>(Page::Developer));
         add("Settings", "", "Theme, layout, keys and persistent preferences.", Action::Page, static_cast<int>(Page::Settings));
         break;
     case Page::Player: {
@@ -163,10 +169,16 @@ void App::rebuild() {
         toggle_row("Freeze Time", ready, freeze_time_, "Hold HH:MM while the native callback runs; not a simulation pause.", Action::Freeze);
         break;
     }
-    case Page::Teleport:
+    case Page::Teleport: {
         view_.title = "TELEPORT";
         add("Teleport to Waypoint", game_.teleport_supported() ? "ENTER" : "LOCKED", "Place a map waypoint first; player must be on foot.", Action::Waypoint, 0, game_.teleport_supported());
         add("Coordinates", view_.position.data(), "Current player position; no cached entity pointer.");
+        victory_waypoint_distance distance{};
+        const auto distance_result = game_.waypoint_distance(distance);
+        if (distance_result == VICTORY_GAME_OK && std::isfinite(distance.horizontal_metres))
+            std::snprintf(value, sizeof(value), "%.0f m", distance.horizontal_metres);
+        else std::snprintf(value, sizeof(value), "%s", distance_result == VICTORY_GAME_NO_WAYPOINT ? "NO WAYPOINT" : "UNAVAILABLE");
+        add("Waypoint Distance", value, "Read-only horizontal distance through the new Bloodline SDK extension.");
         std::snprintf(value, sizeof(value), "%zu / 8", config_.favorite_count);
         add("Save Current Position", value, "Saves the current coordinates into the next favorite slot.", Action::SavePosition, 0, game_.available(VICTORY_GAME_FEATURE_PLAYER) && config_.favorite_count < config_.favorites.size());
         for (size_t i=0; i<config_.favorite_count; ++i) {
@@ -174,6 +186,60 @@ void App::rebuild() {
             const auto& p = config_.favorites[i]; std::snprintf(value, sizeof(value), "%.0f, %.0f, %.0f", p.x,p.y,p.z);
             add(label, value, "Teleport on foot to this saved position.", Action::Favorite, static_cast<int>(i), game_.teleport_supported());
         }
+        break;
+    }
+    case Page::Police: {
+        view_.title = "POLICE";
+        const auto wanted = game_.wanted();
+        add("Police Mode", wanted >= 0 && wanted <= 2 ? police_modes[wanted] : "LOCKED",
+            "Experimental SDK modes; existing police knowledge may remain.", Action::Wanted, 0, game_.wanted_supported());
+        victory_wanted_status police{};
+        const bool ok = game_.wanted_status(police) == VICTORY_GAME_OK;
+        std::snprintf(value, sizeof(value), "%d / 6", police.level);
+        add("Wanted Level", ok ? value : "UNAVAILABLE", "Read-only live wanted level, not a set-level function.");
+        std::snprintf(value, sizeof(value), "%d", police.score);
+        add("Wanted Score", ok ? value : "UNAVAILABLE", "Live SDK wanted score.");
+        add("Police Engaged", ok ? (police.police_engaged ? "YES" : "NO") : "UNAVAILABLE", "Whether police are actively engaged.");
+        std::snprintf(value, sizeof(value), "%u", police.crimes_dropped);
+        add("Crimes Dropped", ok ? value : "UNAVAILABLE", "SDK counter since police mode changed.");
+        std::snprintf(value, sizeof(value), "%u", police.chases_ended);
+        add("Chases Ended", ok ? value : "UNAVAILABLE", "SDK counter since police mode changed.");
+        break;
+    }
+    case Page::Developer: {
+        view_.title = "DEVELOPER";
+        add("Title Build", view_.compatible ? "6AF783D4" : "LOCKED", "Build guard must pass before game APIs are accessed.");
+        constexpr const char* names[] = {"Player", "World Clock", "Wallet", "God Mode", "Unlimited Ammo", "Wanted", "Weapons", "Vehicles"};
+        static_assert(std::size(names) == VICTORY_GAME_FEATURE_COUNT);
+        for (size_t i = 0; i < std::size(names); ++i)
+            add(names[i], game_.available(static_cast<victory_game_feature>(i)) ? "AVAILABLE" : "LOCKED",
+                "Runtime capability; availability does not imply every action is ready.");
+        victory_counters counters{};
+        bool ok = game_.counters(VICTORY_GAME_FEATURE_GOD_MODE, counters);
+        std::snprintf(value, sizeof(value), "%u / %u", counters.acted, counters.seen);
+        add("Damage Blocked", ok ? value : "UNAVAILABLE", "Damage events blocked / seen by the SDK.");
+        counters = {};
+        ok = game_.counters(VICTORY_GAME_FEATURE_UNLIMITED_AMMO, counters);
+        std::snprintf(value, sizeof(value), "%u / %u", counters.acted, counters.seen);
+        add("Ammo Writes Held", ok ? value : "UNAVAILABLE", "Ammo writes held / seen by the SDK.");
+        break;
+    }
+    case Page::World:
+        view_.title = "WORLD";
+        add("World Clock", "", "Existing validated clock controls.", Action::Page, static_cast<int>(Page::Time));
+        add("Weather", "UNAVAILABLE", weather_limitation(), Action::Page, static_cast<int>(Page::Weather));
+        add("Gravity", "RESEARCH", "No verified title binding.", Action::None, 0, false);
+        add("Traffic Density", "RESEARCH", "No verified title binding.", Action::None, 0, false);
+        break;
+    case Page::Camera:
+        view_.title = "CAMERA";
+        add("Free Camera", "RESEARCH", "Camera transform and lifetime not yet validated.", Action::None, 0, false);
+        add("Field of View", "RESEARCH", "No validated camera projection API.", Action::None, 0, false);
+        break;
+    case Page::Npcs:
+        view_.title = "NPCS";
+        add("Spawn NPC", "RESEARCH", "No validated entity factory or lifetime binding.", Action::None, 0, false);
+        add("Bodyguards", "RESEARCH", "No validated NPC task API.", Action::None, 0, false);
         break;
     case Page::Vehicles:
         view_.title = "VEHICLES";

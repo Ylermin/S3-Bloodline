@@ -1,4 +1,5 @@
 #include "core/app.h"
+#include <bloodline_distance.h>
 #include "core/build_guard.h"
 #include "config/config.h"
 #include <Windows.h>
@@ -76,6 +77,26 @@ void choose(s3::App& app,const char* label) {
 }
 void open(s3::App& app,const char* page) {
     app.command(s3::Command::Toggle);choose(app,page);app.command(s3::Command::Select);
+}
+void sdk_extension_tests() {
+    victory_waypoint_distance distance{};
+    CHECK(bloodline::measure_distance({0,0,0},{3,4,12},distance)==VICTORY_GAME_OK);
+    CHECK(distance.horizontal_metres==5.0 && distance.spatial_metres==13.0);
+    CHECK(bloodline::measure_distance({0,0,0},{0,0,0},distance)==VICTORY_GAME_OK);
+    CHECK(distance.horizontal_metres==0.0 && distance.spatial_metres==0.0);
+    CHECK(bloodline::measure_distance({0,0,0},{std::numeric_limits<float>::quiet_NaN(),0,0},distance)==VICTORY_GAME_FAILED);
+    setup();s3::Game game;game.bind(&api);
+    CHECK(game.waypoint_distance(distance)==VICTORY_GAME_UNAVAILABLE);
+    api.waypoint_distance=[](victory_waypoint_distance* out)->victory_game_result { *out={5,13};return VICTORY_GAME_OK; };
+    CHECK(game.waypoint_distance(distance)==VICTORY_GAME_OK && distance.horizontal_metres==5);
+    api.struct_size=offsetof(victory_game_api,waypoint_distance);
+    CHECK(game.waypoint_distance(distance)==VICTORY_GAME_UNAVAILABLE);
+    api.struct_size=sizeof(api);capabilities[VICTORY_GAME_FEATURE_PLAYER]=false;
+    CHECK(game.waypoint_distance(distance)==VICTORY_GAME_UNAVAILABLE);
+    setup();s3::App app;app.load(&host);tick(app);open(app,"Developer");
+    choose(app,"Title Build");CHECK(std::strcmp(app.view().rows[app.view().selected].value.data(),"6AF783D4")==0);app.unload();
+    setup();app.load(&host);tick(app);open(app,"Police Options");
+    choose(app,"Wanted Level");CHECK(std::strcmp(app.view().rows[app.view().selected].value.data(),"UNAVAILABLE")==0);app.unload();
 }
 void identity_tests() {
     setup();CHECK(s3::valid_host(&host));CHECK(s3::compatible_title(&host));
@@ -155,7 +176,7 @@ void additional_feature_tests() {
 int main() {
     const auto directory=std::filesystem::temp_directory_path()/(L"S3-core-tests-"+std::to_wstring(GetCurrentProcessId()));
     std::filesystem::create_directories(directory);SetEnvironmentVariableW(L"S3_CONFIG_DIR",directory.c_str());
-    identity_tests();app_tests();additional_feature_tests();config_tests(directory);
+    identity_tests();sdk_extension_tests();app_tests();additional_feature_tests();config_tests(directory);
     SetEnvironmentVariableW(L"S3_CONFIG_DIR",nullptr);std::filesystem::remove_all(directory);
     std::printf("S3 core: %d checks, %d failures\n",checks,failures);return failures ? 1 : 0;
 }

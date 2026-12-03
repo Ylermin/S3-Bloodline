@@ -91,6 +91,12 @@ typedef struct victory_vec3 {
     float z;
 } victory_vec3;
 
+/* Derived distances in world metres; no new title offsets required. */
+typedef struct victory_waypoint_distance {
+    double horizontal_metres;
+    double spatial_metres;
+} victory_waypoint_distance;
+
 typedef struct victory_wallet {
     int64_t cash;
     int64_t bank;     /* what the HUD shows as the bank */
@@ -193,6 +199,9 @@ typedef struct victory_game_api {
     victory_game_result(VICTORY_MOD_CALL* set_jam_guns)(int enabled);
     int(VICTORY_MOD_CALL* jam_guns)(void);
     void(VICTORY_MOD_CALL* jam_guns_counters)(victory_counters* out);
+
+    /* Read-only derived measurement; requires the Player group and an existing waypoint. */
+    victory_game_result(VICTORY_MOD_CALL* waypoint_distance)(victory_waypoint_distance* out);
 } victory_game_api;
 
 /* 1 when the host's game API is new enough to have this member (members are added at the end). */

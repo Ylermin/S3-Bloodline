@@ -63,7 +63,7 @@ void VICTORY_MOD_CALL on_unload() {
     input.reset(); renderer.reset(); host = nullptr;
 }
 const victory_mod_descriptor descriptor {
-    sizeof(victory_mod_descriptor), VICTORY_MOD_SDK_ABI_VERSION, "S3", "0.1.3",
+    sizeof(victory_mod_descriptor), VICTORY_MOD_SDK_ABI_VERSION, "S3", "0.2.0-dev",
     on_load, on_frame, on_unload
 };
 }

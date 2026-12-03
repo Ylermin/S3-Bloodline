@@ -14,7 +14,7 @@ public:
     const Config& config() const noexcept { return config_; }
     const View& view() const noexcept { return view_; }
 private:
-    enum class Page { Home, Player, Weapons, Time, Teleport, Vehicles, Weather, Settings, Keys };
+    enum class Page { Home, Player, Weapons, Time, Teleport, Vehicles, Weather, Settings, Keys, Police, Developer, Camera, Npcs, World };
     enum class Action { None, Page, God, Ammo, Position, Cash, Wanted, Weapon, GiveWeapon,
         Hour, Minute, Preset, Freeze, Waypoint, SavePosition, Favorite, Theme, Scale, X, Y, Opacity,
         Fps, SaveConfig, ResetConfig, Key };

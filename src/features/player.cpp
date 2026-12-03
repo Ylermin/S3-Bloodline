@@ -13,6 +13,19 @@ victory_game_result Game::set_wanted(int value) const {
     if (value < 0 || value > 2) return VICTORY_GAME_INVALID_ARGUMENT;
     return S3_CALL(VICTORY_GAME_FEATURE_WANTED, set_wanted_mode, static_cast<victory_wanted_mode>(value));
 }
+victory_game_result Game::wanted_status(victory_wanted_status& value) const {
+    return S3_CALL(VICTORY_GAME_FEATURE_WANTED, wanted_status, &value);
+}
+bool Game::counters(victory_game_feature feature, victory_counters& value) const {
+    if (!available(feature)) return false;
+    if (feature == VICTORY_GAME_FEATURE_GOD_MODE && S3_HAS(god_mode_counters)) {
+        api_->god_mode_counters(&value); return true;
+    }
+    if (feature == VICTORY_GAME_FEATURE_UNLIMITED_AMMO && S3_HAS(unlimited_ammo_counters)) {
+        api_->unlimited_ammo_counters(&value); return true;
+    }
+    return false;
+}
 bool Game::cash_supported() const { return available(VICTORY_GAME_FEATURE_WALLET) && S3_HAS(add_cash); }
 victory_game_result Game::add_cash() const { return S3_CALL(VICTORY_GAME_FEATURE_WALLET, add_cash, 1000, nullptr, nullptr); }
 victory_game_result Game::wallet(victory_wallet& value) const { return S3_CALL(VICTORY_GAME_FEATURE_WALLET, wallet, &value); }

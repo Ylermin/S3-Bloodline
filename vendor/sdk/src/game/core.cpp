@@ -1,5 +1,6 @@
 // Binding to the title image, the local player, teleport, the world clock, and the API table.
 #include "game.h"
+#include <bloodline_distance.h>
 
 #include <cmath>
 #include <cstdarg>
@@ -274,6 +275,16 @@ victory_game_result VICTORY_MOD_CALL api_set_world_time(uint32_t hour, uint32_t 
                                                                                            : VICTORY_GAME_FAILED;
 }
 
+victory_game_result VICTORY_MOD_CALL api_waypoint_distance(victory_waypoint_distance* out) {
+    if (!out) return VICTORY_GAME_INVALID_ARGUMENT;
+    victory_vec3 player{}, waypoint{};
+    auto r = api_player_position(&player);
+    if (r != VICTORY_GAME_OK) return r;
+    r = api_waypoint(&waypoint);
+    if (r != VICTORY_GAME_OK) return r;
+    return bloodline::measure_distance(player, waypoint, *out);
+}
+
 const victory_game_api game_api = {
     sizeof(victory_game_api),
     api_available,
@@ -305,6 +316,7 @@ const victory_game_api game_api = {
     api_set_jam_guns,
     api_jam_guns,
     api_jam_guns_counters,
+    api_waypoint_distance,
 };
 
 } // namespace
