@@ -1,8 +1,8 @@
-# S3 — Bloodline | GTA 6 Mod Menu for VIctory SandBar
+# S3 — Bloodline | GTA 6 Mod Menu for VIctory
 
 **v0.1.3 — EXPERIMENTAL ALPHA · Windows x64 · Offline Story Mode only**
 
-Open-source GTA VI (GTA 6) Story Mode trainer and mod menu for the patched VIctory SandBar runtime. Features include God Mode, unlimited ammo, money editing, wanted level control, World Clock and experimental Freeze Time. Vehicle features are incomplete.
+Open-source GTA VI (GTA 6) Story Mode trainer and mod menu for VIctory, including the SandBar fork. Features include God Mode, unlimited ammo, money editing, wanted level control, World Clock and experimental Freeze Time. Vehicle features are incomplete.
 
 **[Download the experimental v0.1.3 release](https://github.com/Ylermin/S3-Bloodline/releases/tag/v0.1.3)** — portable ZIP recommended.
 
@@ -10,7 +10,15 @@ Open-source GTA VI (GTA 6) Story Mode trainer and mod menu for the patched VIcto
 
 **Versioning:** S3 is currently in the `0.x` development series. Versions `0.1.0`–`0.1.2` were internal development and diagnostic builds; `0.1.3` is the first public experimental release. No stable `1.0.0` release has been published.
 
-Independent mod menu designed specifically for [VIctory SandBar v0.3.0](https://github.com/SandBar-developer/VIctory-SandBar/tree/v0.3.0), commit `e8d65e5a41141d50a6d680f08487af5ad26371ce`, **with the S3 native presentation bridge**. Not affiliated with SandBar or the game publisher. Unmodified SandBar and other forks (including Darner) are not supported by this release. A supported AMD64 PE title image with timestamp `6AF783D4`, SizeOfImage `0B06D000` is required. No game executable, assets, save files, or proprietary SDK binaries are distributed.
+Independent mod menu for the VIctory runtime ecosystem. Compatibility with standard VIctory as well as SandBar is reported by the developer. The bundled reference runtime is [VIctory SandBar v0.3.0](https://github.com/SandBar-developer/VIctory-SandBar/tree/v0.3.0), commit `e8d65e5a41141d50a6d680f08487af5ad26371ce`, **with the S3 native presentation bridge**. Not affiliated with SandBar or the game publisher. The bundled patched SandBar build is the reference configuration; compatibility with standard VIctory is experimental and may depend on the exact build and available presentation integration. Other forks, including Darner, have not been independently validated. A supported AMD64 PE title image with timestamp `6AF783D4`, SizeOfImage `0B06D000` is required. No game executable, assets, save files, or proprietary SDK binaries are distributed.
+
+## Runtime compatibility
+
+| Runtime | Status |
+| --- | --- |
+| VIctory (standard) | Compatible according to developer reports; experimental, build-dependent |
+| VIctory SandBar | Compatible; bundled patched v0.3.0 is the reference configuration |
+| Other VIctory forks | Not independently validated |
 
 ## Graphical manager — v0.1.4 experimental alpha
 
@@ -88,7 +96,7 @@ S3 and its original SDK components: MIT (see LICENSE and LICENSES). SDK by [Kill
 ## Known issues
 
 - Vehicle features are incomplete and may not work correctly. Vehicle spawning is not available in v0.1.3.
-- Compatibility with unmodified SandBar and other VIctory forks has not been validated; only the included patched SandBar v0.3.0 runtime is supported.
+- Standard VIctory compatibility is developer-reported and experimental. The bundled patched SandBar v0.3.0 runtime remains the reference build. Compatibility with every VIctory version or fork is not guaranteed.
 - This is an experimental prerelease for offline Story Mode only.
 - Bugs and feedback are welcome through [GitHub Issues](https://github.com/Ylermin/S3-Bloodline/issues).
 
